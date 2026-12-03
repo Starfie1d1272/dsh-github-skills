@@ -21,7 +21,14 @@
   "engines": {
     "node": "^22.19.0 || >=24.0.0"
   },
-  "packageManager": "pnpm@11.21.0",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.x",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.25.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Starfie1d1272/dsh-github-skills.git"
