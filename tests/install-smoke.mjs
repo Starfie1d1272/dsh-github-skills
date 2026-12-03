@@ -68,7 +68,7 @@ async function main() {
     const appBootRoot = join(packageDir, 'node_modules')
 
     // 1. pack (isolated --cache: the user's ~/.npm cache may be root-owned)
-    execFileSync('npm', ['pack', '--pack-destination', work, '--cache', join(work, '.npm-cache')], { cwd: ROOT, stdio: 'pipe' })
+    execFileSync('npm', ['pack', ROOT, '--cache', join(work, '.npm-cache')], { cwd: work, stdio: 'pipe' })
     const tarball = join(work, readdirSync(work).find((name) => name.endsWith('.tgz')))
     if (!tarball.endsWith('.tgz')) throw new Error('npm pack produced no tarball')
     results.tarball = tarball
@@ -104,7 +104,8 @@ async function main() {
     const launchEnv = await import(pathToFileURL(join(appBootRoot, '@deepseek-ai/dsh-launch-environment/lib/index.js')).href)
     const cmdline = await import(pathToFileURL(join(appBootRoot, '@deepseek-ai/dsh-cmdline/lib/index.js')).href)
 
-    appBoot.healProfilesModuleFallback(installAnchor, home)
+    // rc.6 uses a symlink fallback. Newer DSH resolves profile packages through PluginPackages.
+    appBoot.healProfilesModuleFallback?.(installAnchor, home)
     const profile = appBoot.loadProfile('dsh', 'smoke', installAnchor, home)
     const bundlePatches = profile.layers.flatMap((layer) => layer.patches)
     const homePatches = appBoot.loadOptionalPatches('dsh', join(home, appBoot.PROFILE_PATCH_FILENAME)) ?? []
@@ -112,8 +113,12 @@ async function main() {
     const allPatches = [...bundlePatches, ...homePatches]
 
     const environment = launchEnv.createLaunchEnvironmentSnapshot([{ source: 'process', values: { ...process.env } }])
-    ctx = await appBoot.boot('dsh', rootConfig, structuredClone(allPatches), (hostCtx) => {
+    ctx = await appBoot.boot('dsh', rootConfig, structuredClone(allPatches), async (hostCtx) => {
       hostCtx.provide(launchEnv.DSH_LAUNCH_ENVIRONMENT_KEY, environment)
+      if (appBoot.PluginPackages) {
+        const resolution = await appBoot.createRuntimeResolution({ installAnchor, profile })
+        await hostCtx.plugin(appBoot.PluginPackages, { resolution })
+      }
       cmdline.provideCmdline(hostCtx, { args: [], exit: (code) => { process.exitCode = code } })
     })
 

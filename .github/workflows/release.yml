@@ -36,33 +36,30 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      # actions/checkout@v4, SHA-pinned (verified immutable).
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # pnpm/action-setup@v4, SHA-pinned (the official dsh plugin manager uses pnpm).
+      # The DSH plugin manager uses pnpm for the install smoke.
       - name: Setup pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
-        with:
-          version: 11.21.0
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      # actions/setup-node@v4, SHA-pinned.
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: '26.14.0'
           registry-url: https://registry.npmjs.org
 
       # Trusted Publishing needs npm >= 11.5.1 (and `npm trust` >= 11.15.0);
       # make the runner's npm deterministic instead of relying on the Node
       # release's bundled version.
       - name: Pin npm for trusted publishing
-        run: npm install -g npm@11.5.1
+        run: npm install -g npm@11.21.3
 
-      # The install smoke boots a real disposable DSH profile through the
-      # actual `dsh` CLI, pinned to the reviewed rc.6 baseline.
-      - name: Install DSH rc.6 (pinned baseline)
-        run: npm install -g @deepseek-ai/dsh@0.1.0-rc.6
+      - name: Install project dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install DSH for the profile smoke test
+        run: npm install -g @deepseek-ai/dsh@0.2.2-rc.5
 
       - name: Unit, safety, and structure tests
         run: npm test

@@ -16,8 +16,9 @@ import { ROOT, tempDir } from './helpers.mjs'
 function pack() {
   const tmp = tempDir('dshg-pack')
   try {
+    // Pack from the consumer side so npm uses the client Node version.
     // --cache isolates from a possibly root-owned ~/.npm cache (EPERM).
-    execFileSync('npm', ['pack', '--pack-destination', tmp.dir, '--cache', join(tmp.dir, '.npm-cache')], { cwd: ROOT, stdio: 'pipe' })
+    execFileSync('npm', ['pack', ROOT, '--cache', join(tmp.dir, '.npm-cache')], { cwd: tmp.dir, stdio: 'pipe' })
     const tarball = join(tmp.dir, readdirSync(tmp.dir).find((name) => name.endsWith('.tgz')))
     assert.ok(tarball.endsWith('.tgz'), 'npm pack produced a tarball')
     const files = execFileSync('tar', ['-tzf', tarball], { encoding: 'utf8' }).trim().split('\n')

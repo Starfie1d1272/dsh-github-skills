@@ -192,8 +192,8 @@ See [`references/routing-fixture.md`](references/routing-fixture.md).
 
 ## Compatibility
 
-- reviewed / tested DSH baseline: `@deepseek-ai/dsh@0.1.0-rc.6`;
-- CI covers Node 22.19 and Node 24 unit, safety and packaging tests;
+- install smoke uses DSH `0.1.0-rc.6` on Node 22.19 and `0.2.2-rc.5` on Node 24 and 26.14;
+- CI covers Node 22.19, 24 and 26.14 unit, safety and packaging tests;
 - a disposable-profile install smoke checks package installation structure;
 - later DSH versions do not automatically become supported baselines without review.
 

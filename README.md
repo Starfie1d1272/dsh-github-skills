@@ -208,8 +208,8 @@ dsh plugin --profile web remove dsh-github-skills
 
 ## 兼容性
 
-- 当前审阅 / 测试基线：`@deepseek-ai/dsh@0.1.0-rc.6`；
-- CI 在 Node 22.19 与 Node 24 上运行单元、安全和打包测试；
+- 安装冒烟测试使用 DSH `0.1.0-rc.6`（Node 22.19）和 `0.2.2-rc.5`（Node 24、26.14）；
+- CI 在 Node 22.19、24 与 26.14 上运行单元、安全和打包测试；
 - 另有 disposable-profile 安装 smoke，用于验证安装结构；
 - 后续 DSH 版本不会因为“看起来能跑”就自动成为正式支持基线。
 
